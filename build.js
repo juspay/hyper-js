@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const baseConfig = {
-  entryPoints: ["./src/Index.bs.js"],
+  entryPoints: ["./src/index.js"],
   minify: true,
   bundle: true,
   loader: { ".js": "jsx" },

@@ -52,6 +52,43 @@ loadHyper("YOUR_PUBLISHABLE_KEY", None)
 })
 ```
 
+### Payment Message Actions
+
+Use `MessageElement.action` and the `messageContent` tagged template to build payment messages with clickable actions:
+
+```js
+import { loadHyper, MessageElement, messageContent } from "@juspay-tech/hyper-js";
+
+const terms = MessageElement.action({
+  label: "Terms & Conditions",
+  onClick: () => window.open("https://example.com/terms", "_blank", "noopener"),
+  style: { color: "#7C3AED", textDecoration: "underline" },
+});
+
+const hyper = await loadHyper("YOUR_PUBLISHABLE_KEY");
+const elements = hyper.elements({
+  clientSecret: "YOUR_CLIENT_SECRET",
+});
+const paymentElement = elements.create("payment", {
+  paymentMethodsConfig: [
+    {
+      paymentMethod: "card",
+      message: {
+        value: messageContent`By paying, you agree to the ${terms}.`,
+        elementStyles: { action: { fontWeight: "700" } },
+      },
+    },
+  ],
+});
+paymentElement.mount("#payment-element");
+```
+
+An action requires a string `label` and an `onClick` function. Templates accept actions, strings, and numbers, and retain the action callbacks. You can also build `message.value` as an array of strings and actions.
+
+`message.elementStyles.action` sets defaults for every action; an action's `style` overrides individual properties. Supported style properties are `color`, `fontSize`, `fontWeight`, `fontStyle`, and `textDecoration`. Use `message.displayMode: "hidden"` to hide the message or `"default_sdk_message"` to show the SDK text; `"custom_message"` selects your custom value.
+
+These helpers require a web SDK version with rich payment-message rendering and callback support. The helper exports are JavaScript-only for now; TypeScript declarations are not included.
+
 ### Deprecated Function: `loadStripe`
 
 The function `loadStripe` is deprecated and will be removed in future versions. It is a wrapper around `loadHyper` with a warning. Please use `loadHyper` instead.
